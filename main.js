@@ -136,6 +136,7 @@
     let waitingToContinue = false;
     let gameWon = false;
     let levelIntro = false;
+    let gameStarted = false;
     
     let tapCount = 0;
     let tapTimer;
@@ -297,6 +298,9 @@
     const ball = new Ball(450,280,"#35e6e6",10,3)
     const paddle = new Paddle(400,canvas.height-30,100,14,"#ffffff")
     
+    ball.x = paddle.x + paddle.w / 2;
+    ball.y = paddle.y - ball.r;
+    
     function checkPaddleCollision(pad, ball) {
         const hit =
             ball.x + ball.r > pad.x &&
@@ -363,6 +367,12 @@
         }, 1000);
     });
     
+    canvas.addEventListener("click", () => {
+        if (!gameStarted && !gameOver && !waitingToContinue) {
+            gameStarted = true;
+        }
+    });
+    
     function getComboMessage() {
         if (combo === 2) return "DOUBLE HIT!";
         if (combo === 3) return "TRIPLE HIT!";
@@ -407,6 +417,7 @@
             ball.y = canvas.height / 2 + 200
             ball.dx = getBallSpeed()
             ball.dy = getBallSpeed()
+            gameStarted = false;
             combo = 0
             keys.left = false;
             keys.right = false;
@@ -510,6 +521,7 @@
         paddle.x = 400;
         levelComplete = false;
         gameWon = false
+        gameStarted = false;
     }
     
     function loadLevel() {
@@ -585,7 +597,15 @@
         
         if(!waitingToContinue && !gameOver && !levelComplete && !levelIntro) {
             paddle.move(keys)
-            ball.move()
+            
+            if (!gameStarted) {
+                ball.x = paddle.x + paddle.w / 2;
+                ball.y = paddle.y - ball.r;
+            }
+            
+            if (gameStarted) {
+                ball.move();
+            }
             
             powerUps.forEach(pw => {
                 pw.move();
@@ -619,6 +639,23 @@
             ctx.font = "bold 30px Arial"
             ctx.fillText(`LEVEL ${level}`,canvas.width/2,canvas.height/2)
             ctx.fillText(levelNames[level - 1],canvas.width / 2,canvas.height / 2 + 45)
+        }
+        
+        if (!gameStarted && !waitingToContinue &&
+            !gameOver && !levelComplete && !levelIntro) {
+                
+            ctx.save();
+            
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 24px Arial";
+            ctx.fillText("GET READY", canvas.width / 2, canvas.height / 2 - 35);
+            
+            ctx.font = "16px Arial";
+            ctx.fillStyle = "#35e6e6";
+            ctx.fillText("TAP TO START", canvas.width / 2, canvas.height / 2);
+            
+            ctx.restore();
         }
         
         paddle.draw()
