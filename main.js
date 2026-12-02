@@ -135,6 +135,7 @@
     let gameOver = false
     let waitingToContinue = false;
     let gameWon = false;
+    let levelIntro = false;
     
     let tapCount = 0;
     let tapTimer;
@@ -322,6 +323,7 @@
             
             if(hit) {
                 bk.visible = false;
+                spawnPowerUp(bk.x + bk.w / 2, bk.y + bk.h / 2);
                 ball.dy = -ball.dy
                 playHitSound()
                 combo++
@@ -417,6 +419,9 @@
                 gameOverlay.classList.add("show");
             }else {
                 waitingToContinue = true
+                overlayTitle.textContent = "LIFE LOST";
+                overlayMessage.textContent = "Ready for another round?";
+                continueBtn.textContent = "CONTINUE";
                 gameOverlay.classList.add("show");
             }
         }
@@ -467,7 +472,7 @@
             }
             
             level++;
-            
+            startLevelIntro();
             loadLevel()
             
             levelComplete = false;
@@ -517,6 +522,60 @@
     function getBallSpeed() {
         return 2 + level
     }
+    
+    function checkPowerUpCollision(pw) {
+        const hit = pw.x + pw.r > paddle.x && pw.x - pw.r < paddle.x + paddle.w && pw.y + pw.r > paddle.y && pw.y - pw.r < paddle.y + paddle.h
+        
+            
+        return hit
+    }
+    
+    
+    let speedTimer = null;
+    let widthTimer = null;
+    
+    function applyPowerUp(pw) {
+        switch (pw.type) {
+            case "life":
+                lives++;
+                break;
+                
+            case "speed":
+                paddle.speed = 11;
+                
+                clearTimeout(speedTimer);
+                speedTimer = setTimeout(() => {
+                    paddle.speed = 7;
+                }, 5000);
+                break;
+                
+            case "width":
+                paddle.w = 150;
+                
+                clearTimeout(widthTimer);
+                widthTimer = setTimeout(() => {
+                    paddle.w = 100;
+                    
+                    if (paddle.x + paddle.w > canvas.width) {
+                        paddle.x = canvas.width - paddle.w;
+                    }
+                }, 5000);
+                break;
+                
+            case "crusher":
+                let destroyed = 0;
+                
+                for (const bk of bricks) {
+                    if (bk.visible && destroyed < 5) {
+                        bk.visible = false;
+                        score += 100;
+                        destroyed++;
+                    }
+                }
+                break;
+        }
+    }
+
 
     
     function animate() {
@@ -524,9 +583,21 @@
         ctx.clearRect(0,0,canvas.width,canvas.height)
         
         
-        if(!waitingToContinue && !gameOver && !levelComplete) {
+        if(!waitingToContinue && !gameOver && !levelComplete && !levelIntro) {
             paddle.move(keys)
             ball.move()
+            
+            powerUps.forEach(pw => {
+                pw.move();
+            });
+            
+            powerUps.forEach(pw => {
+                if (checkPowerUpCollision(pw)) {
+                    applyPowerUp(pw);
+                }
+            });
+            
+            powerUps.splice(0, powerUps.length, ...powerUps.filter(pw => !checkPowerUpCollision(pw)));
             checkLifeLost()
             
             if(!waitingToContinue && !gameOver) {
@@ -543,12 +614,30 @@
         ctx.fillText(`Lives: ${lives}`, 150, 30);
         ctx.fillText(`Level ${level}: ${levelNames[level - 1]}`,280,30)
         
+        if(levelIntro) {
+            ctx.textAlign = "center"
+            ctx.font = "bold 30px Arial"
+            ctx.fillText(`LEVEL ${level}`,canvas.width/2,canvas.height/2)
+            ctx.fillText(levelNames[level - 1],canvas.width / 2,canvas.height / 2 + 45)
+        }
+        
         paddle.draw()
         ball.draw()
         bricks.forEach(b => b.draw())
+        powerUps.forEach(pw => {
+            pw.draw();
+        });
         
         drawCombo()
         requestAnimationFrame(animate)
+    }
+    
+    function startLevelIntro() {
+        levelIntro = true
+        
+        setTimeout(() => {
+            levelIntro = false
+        },3000)
     }
     
     loadLevel();
