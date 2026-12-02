@@ -43,7 +43,7 @@
     }
     
     class Paddle {
-        constructor(x,y,w,h,c,speed=7) {
+        constructor(x,y,w,h,c,speed=12) {
             this.x = x;
             this.y = y;
             this.w = w;
