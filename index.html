@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breakout Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="game-header">
+    <h1>BRICK<span>BREAK</span></h1>
+    <p>ARCADE / 001</p>
+  </header>
+  <div class="game-stage">
+    <canvas id="game-canvas" width="900" height="600"></canvas>
+    
+    <div class="game-overlay" id="gameOverlay">
+      <h2 id="overlayTitle">LIFE LOST</h2>
+      <p id="overlayMessage">Ready for another round?</p>
+      <button id="continueBtn">CONTINUE</button>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="leftBtn">←</button>
+    <button id="rightBtn">→</button>
+  </div>
+  <footer class="game-footer">
+    TOUCH TO CONTROL · BREAK TO WIN
+  </footer>
+  <script src="levels.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
